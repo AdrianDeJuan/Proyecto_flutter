@@ -2,12 +2,12 @@ import 'package:flutter_proyecto_reservar_espacios/domain/models/franja_disponib
 
 class DisponibilidadDia {
   const DisponibilidadDia({
-    required this.espacioId,
+    required this.lugarId,
     required this.fecha,
     required this.franjas,
   });
 
-  final String espacioId;
+  final String lugarId;
   final DateTime fecha;
   final List<FranjaDisponibilidad> franjas;
 }

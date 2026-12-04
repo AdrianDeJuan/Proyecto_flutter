@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
+
 import '../../../data/repositories/espacios_repository.dart';
 import '../../../domain/models/espacio.dart';
 
 /// Prepara la lista de espacios que necesita la pantalla del catálogo.
 class EspaciosViewModel extends ChangeNotifier {
   EspaciosViewModel({required EspaciosRepository repository})
-      : _repository = repository;
+    : _repository = repository;
 
   final EspaciosRepository _repository;
   String _busqueda = '';
@@ -20,11 +21,20 @@ class EspaciosViewModel extends ChangeNotifier {
 
     return List.unmodifiable(
       espacios.where((espacio) {
-        return espacio.nombre.toLowerCase().contains(texto) ||
-            espacio.ubicacion.toLowerCase().contains(texto) ||
-            espacio.actividades.any(
-              (actividad) => actividad.toLowerCase().contains(texto),
-            );
+        final coincideEspacio =
+            espacio.nombre.toLowerCase().contains(texto) ||
+            espacio.ubicacion.toLowerCase().contains(texto);
+
+        // Buscamos también dentro de los lugares del espacio.
+        final coincideLugar = espacio.lugares.any((lugar) {
+          return lugar.nombre.toLowerCase().contains(texto) ||
+              lugar.descripcion.toLowerCase().contains(texto) ||
+              lugar.actividades.any(
+                (actividad) => actividad.toLowerCase().contains(texto),
+              );
+        });
+
+        return coincideEspacio || coincideLugar;
       }),
     );
   }

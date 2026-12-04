@@ -1,41 +1,47 @@
 import 'package:flutter/foundation.dart';
+
 import '../../../data/repositories/disponibilidad_repository.dart';
 import '../../../data/repositories/espacios_repository.dart';
 import '../../../data/repositories/reservas_repository.dart';
 import '../../../data/repositories/usuarios_repository.dart';
+
 import '../../../domain/models/disponibilidad_dia.dart';
 import '../../../domain/models/espacio.dart';
+import '../../../domain/models/lugar.dart';
 import '../../../domain/models/franja_disponibilidad.dart';
 import '../../../domain/models/reserva.dart';
 import '../../../domain/models/servicio_extra.dart';
 import '../../../domain/models/servicio_contratado.dart';
 import '../../../domain/models/usuario.dart';
+
 import '../../../utils/formato_utils.dart';
 
 /// Gestiona las selecciones y los cálculos del formulario de reserva.
 class NuevaReservaViewModel extends ChangeNotifier {
   NuevaReservaViewModel({
-    required String espacioId,
+    required String lugarId,
     required EspaciosRepository espaciosRepository,
     required UsuariosRepository usuariosRepository,
     required ReservasRepository reservasRepository,
     required DisponibilidadRepository disponibilidadRepository,
-  })  : espacio = espaciosRepository.obtenerPorId(espacioId),
-        _usuario = usuariosRepository.obtenerUsuarioDemo(),
-        _reservasRepository = reservasRepository,
-        _disponibilidadRepository = disponibilidadRepository {
-    // Si el identificador no corresponde a un espacio, no hay formulario que preparar.
-    final espacioActual = espacio;
-    if (espacioActual == null) return;
+  }) : lugar = espaciosRepository.obtenerLugarPorId(lugarId),
+       espacio = espaciosRepository.obtenerEspacioPorLugarId(lugarId),
+       _usuario = usuariosRepository.obtenerUsuarioDemo(),
+       _reservasRepository = reservasRepository,
+       _disponibilidadRepository = disponibilidadRepository {
+    // Si el lugar no existe, no hay formulario que preparar.
+    final lugarActual = lugar;
+    if (lugarActual == null) return;
 
     // Seleccionamos la primera actividad admitida, si existe.
-    if (espacioActual.actividades.isNotEmpty) {
-      _actividad = espacioActual.actividades.first;
+    if (lugarActual.actividades.isNotEmpty) {
+      _actividad = lugarActual.actividades.first;
     }
 
     // Seleccionamos el primer día que tenga alguna franja libre.
     for (final dia in _diasDisponibles) {
       final franjasLibres = dia.franjas.where((franja) => franja.disponible);
+
       if (franjasLibres.isNotEmpty) {
         _fecha = normalizarFecha(dia.fecha);
         _franja = franjasLibres.first;
@@ -44,8 +50,12 @@ class NuevaReservaViewModel extends ChangeNotifier {
     }
   }
 
-  // El ViewModel obtiene el espacio desde el repositorio y lo expone a la vista.
+  // Lugar concreto que se va a reservar.
+  final Lugar? lugar;
+
+  // Espacio general al que pertenece ese lugar.
   final Espacio? espacio;
+
   final Usuario _usuario;
   final ReservasRepository _reservasRepository;
   final DisponibilidadRepository _disponibilidadRepository;
@@ -54,6 +64,7 @@ class NuevaReservaViewModel extends ChangeNotifier {
   DateTime? _fecha;
   FranjaDisponibilidad? _franja;
   int _asistentes = 1;
+
   final Set<String> _serviciosSeleccionados = {};
 
   String? get actividad => _actividad;
@@ -63,35 +74,40 @@ class NuevaReservaViewModel extends ChangeNotifier {
 
   /// Devuelve los servicios elegidos sin exponer el Set interno.
   List<ServicioExtra> get serviciosSeleccionados {
-    final espacioActual = espacio;
-    if (espacioActual == null) return const [];
+    final lugarActual = lugar;
+    if (lugarActual == null) return const [];
 
     return List.unmodifiable(
-      espacioActual.serviciosDisponibles.where(
+      lugarActual.serviciosDisponibles.where(
         (servicio) => _serviciosSeleccionados.contains(servicio.id),
       ),
     );
   }
 
-  // Consultamos al repositorio los siete días del espacio seleccionado.
+  // Consultamos los siete días del lugar seleccionado.
   List<DisponibilidadDia> get _diasDisponibles {
-    final espacioActual = espacio;
-    if (espacioActual == null) return const [];
-    return _disponibilidadRepository.obtenerSieteDias(espacioActual.id);
+    final lugarActual = lugar;
+    if (lugarActual == null) return const [];
+
+    return _disponibilidadRepository.obtenerSieteDias(lugarActual.id);
   }
 
   List<DisponibilidadDia> get diasDisponibles => _diasDisponibles;
 
   /// Franjas del día seleccionado.
   List<FranjaDisponibilidad> get franjasDelDia {
-    final espacioActual = espacio;
+    final lugarActual = lugar;
     final fechaActual = _fecha;
-    if (espacioActual == null || fechaActual == null) return const [];
+
+    if (lugarActual == null || fechaActual == null) {
+      return const [];
+    }
 
     final dia = _disponibilidadRepository.obtenerPorFecha(
-      espacioActual.id,
+      lugarActual.id,
       fechaActual,
     );
+
     return dia?.franjas ?? const [];
   }
 
@@ -99,48 +115,58 @@ class NuevaReservaViewModel extends ChangeNotifier {
   int get horasReserva {
     final intervalo = _franja;
     if (intervalo == null) return 0;
+
     return intervalo.fin.difference(intervalo.inicio).inMinutes ~/ 60;
   }
 
   /// Precio de las horas reservadas, sin extras.
-  int get precioBaseCentimos =>
-      (espacio?.precioHoraCentimos ?? 0) * horasReserva;
+  int get precioBaseCentimos => (lugar?.precioHoraCentimos ?? 0) * horasReserva;
 
   /// Suma el precio de los servicios elegidos.
   int get precioServiciosCentimos => serviciosSeleccionados.fold<int>(
-        0,
-        (total, servicio) => total + servicio.precioCentimos,
-      );
+    0,
+    (total, servicio) => total + servicio.precioCentimos,
+  );
 
   /// Total de la reserva en céntimos.
-  int get precioTotalCentimos =>
-      precioBaseCentimos + precioServiciosCentimos;
+  int get precioTotalCentimos => precioBaseCentimos + precioServiciosCentimos;
 
-  bool get puedeConfirmar =>
-      espacio != null &&
-      _actividad != null &&
-      _fecha != null &&
-      _franja != null &&
-      _franja!.disponible &&
-      _asistentes > 0 &&
-      _asistentes <= espacio!.aforo;
+  /// Comprueba si todos los datos de la reserva son válidos.
+  bool get puedeConfirmar {
+    final lugarActual = lugar;
+    final intervalo = _franja;
+    final actividadActual = _actividad;
+
+    return espacio != null &&
+        lugarActual != null &&
+        actividadActual != null &&
+        lugarActual.admiteActividad(actividadActual) &&
+        _fecha != null &&
+        intervalo != null &&
+        intervalo.disponible &&
+        _asistentes > 0 &&
+        _asistentes <= lugarActual.aforo;
+  }
 
   void cambiarActividad(String? actividad) {
-    _actividad = actividad;
-    notifyListeners();
+    if (actividad != null && (lugar?.admiteActividad(actividad) ?? false)) {
+      _actividad = actividad;
+      notifyListeners();
+    }
   }
 
   void cambiarFecha(DateTime fecha) {
     _fecha = normalizarFecha(fecha);
     _franja = null;
 
-    // Al cambiar la fecha, elegimos la primera franja libre de ese día.
+    // Al cambiar la fecha, elegimos la primera franja libre.
     for (final franja in franjasDelDia) {
       if (franja.disponible) {
         _franja = franja;
         break;
       }
     }
+
     notifyListeners();
   }
 
@@ -150,7 +176,8 @@ class NuevaReservaViewModel extends ChangeNotifier {
   }
 
   void cambiarAsistentes(int asistentes) {
-    final aforoMaximo = espacio?.aforo ?? 1;
+    final aforoMaximo = lugar?.aforo ?? 1;
+
     if (asistentes < 1) {
       _asistentes = 1;
     } else if (asistentes > aforoMaximo) {
@@ -158,26 +185,44 @@ class NuevaReservaViewModel extends ChangeNotifier {
     } else {
       _asistentes = asistentes;
     }
+
     notifyListeners();
   }
 
   void alternarServicio(String servicioId, bool seleccionado) {
+    final lugarActual = lugar;
+
+    // Solo permitimos seleccionar servicios de este lugar.
+    final servicioExiste =
+        lugarActual?.serviciosDisponibles.any(
+          (servicio) => servicio.id == servicioId,
+        ) ??
+        false;
+
+    if (!servicioExiste) return;
+
     if (seleccionado) {
       _serviciosSeleccionados.add(servicioId);
     } else {
       _serviciosSeleccionados.remove(servicioId);
     }
+
     notifyListeners();
   }
 
   /// Crea y conserva la reserva en memoria para mostrar la confirmación.
   Reserva confirmar() {
     final espacioActual = espacio;
-    if (!puedeConfirmar || espacioActual == null) {
-      throw StateError('La reserva todavía no tiene todos los datos necesarios.');
+    final lugarActual = lugar;
+
+    if (!puedeConfirmar || espacioActual == null || lugarActual == null) {
+      throw StateError(
+        'La reserva todavía no tiene todos los datos necesarios.',
+      );
     }
 
     final intervalo = _franja!;
+
     final extras = serviciosSeleccionados.map((servicio) {
       return ServicioContratado(
         servicioId: servicio.id,
@@ -189,6 +234,7 @@ class NuevaReservaViewModel extends ChangeNotifier {
     final reserva = Reserva(
       id: 'r_${DateTime.now().microsecondsSinceEpoch}',
       espacio: espacioActual,
+      lugar: lugarActual,
       usuario: _usuario,
       actividad: _actividad!,
       inicio: intervalo.inicio,
@@ -196,17 +242,17 @@ class NuevaReservaViewModel extends ChangeNotifier {
       asistentes: _asistentes,
       estado: EstadoReserva.pendiente,
       serviciosContratados: List.unmodifiable(extras),
-      tarifaHoraCentimos: espacioActual.precioHoraCentimos,
+      tarifaHoraCentimos: lugarActual.precioHoraCentimos,
       precioTotalCentimos: precioTotalCentimos,
-      moneda: espacioActual.moneda,
+      moneda: lugarActual.moneda,
     );
 
     // El repositorio conserva la reserva durante esta ejecución.
     _reservasRepository.agregarReserva(reserva);
 
-    // La franja que acabamos de reservar deja de aparecer como libre.
+    // Solo ocupamos la franja del lugar seleccionado.
     _disponibilidadRepository.marcarOcupada(
-      espacioActual.id,
+      lugarActual.id,
       intervalo.inicio,
       intervalo.fin,
     );

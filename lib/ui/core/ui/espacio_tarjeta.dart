@@ -13,6 +13,38 @@ class TarjetaEspacio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Recopilamos las actividades de todos los lugares sin repetirlas.
+    final actividades = espacio.lugares
+        .expand((lugar) => lugar.actividades)
+        .toSet()
+        .toList();
+
+    // Calculamos el precio mínimo entre los lugares del espacio.
+    final monedas = espacio.lugares.map((lugar) => lugar.moneda).toSet();
+
+    final precios = espacio.lugares
+        .map((lugar) => lugar.precioHoraCentimos)
+        .toList();
+
+    final precioMinimo = precios.isEmpty
+        ? null
+        : precios.reduce((a, b) => a < b ? a : b);
+
+    final precioMaximo = precios.isEmpty
+        ? null
+        : precios.reduce((a, b) => a > b ? a : b);
+
+    // Calculamos el aforo mínimo y máximo de los lugares.
+    final aforos = espacio.lugares.map((lugar) => lugar.aforo).toList();
+
+    final aforoMinimo = aforos.isEmpty
+        ? null
+        : aforos.reduce((a, b) => a < b ? a : b);
+
+    final aforoMaximo = aforos.isEmpty
+        ? null
+        : aforos.reduce((a, b) => a > b ? a : b);
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -20,7 +52,7 @@ class TarjetaEspacio extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // La imagen ocupa una altura fija para que las tarjetas queden alineadas.
+            // Imagen principal del espacio.
             SizedBox(
               height: 165,
               width: double.infinity,
@@ -31,11 +63,13 @@ class TarjetaEspacio extends StatelessWidget {
                     const _ImagenEspacioVacia(),
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Nombre y destacado.
                   Row(
                     children: [
                       Expanded(
@@ -50,7 +84,10 @@ class TarjetaEspacio extends StatelessWidget {
                         const Icon(Icons.star, color: Colors.amber, size: 19),
                     ],
                   ),
+
                   const SizedBox(height: 6),
+
+                  // Ubicación.
                   Row(
                     children: [
                       const Icon(Icons.location_on_outlined, size: 16),
@@ -65,38 +102,84 @@ class TarjetaEspacio extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  // Actividad principal que admite el espacio.
-                  // Mostramos todas las actividades del espacio.
-                  if (espacio.actividades.isNotEmpty)
+
+                  const SizedBox(height: 10),
+
+                  // Actividades disponibles en sus diferentes lugares.
+                  if (actividades.isNotEmpty)
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
-                      children: espacio.actividades.map((actividad) {
-                        return Chip(
-                          label: Text(actividad),
-                          backgroundColor: AppTheme.colorFondoTextButton,
-                          labelStyle: const TextStyle(
-                            color: AppTheme.colorAppBar,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                      children: [
+                        ...actividades.take(2).map((actividad) {
+                          return Chip(
+                            label: Text(actividad),
+                            backgroundColor: AppTheme.colorFondoTextButton,
+                            labelStyle: const TextStyle(
+                              color: AppTheme.colorAppBar,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            side: BorderSide.none,
+                            visualDensity: VisualDensity.compact,
+                          );
+                        }),
+                        if (actividades.length > 2)
+                          Chip(
+                            label: Text('+${actividades.length - 2}'),
+                            backgroundColor: AppTheme.colorFondoTextButton,
+                            side: BorderSide.none,
+                            visualDensity: VisualDensity.compact,
                           ),
-                          side: BorderSide.none,
-                          visualDensity: VisualDensity.compact,
-                        );
-                      }).toList(),
+                      ],
                     ),
-                  const SizedBox(height: 12),
+
+                  const SizedBox(height: 8),
+
+                  // Número de lugares y precio orientativo.
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('${espacio.aforo} personas'),
-                      Text(
-                        '${formatearPrecio(espacio.precioHoraCentimos, espacio.moneda)}/h',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      Expanded(
+                        child: Text(
+                          '${espacio.lugares.length} '
+                          '${espacio.lugares.length == 1 ? 'lugar reservable' : 'lugares reservables'}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ),
+                      const SizedBox(width: 6),
+                      if (precioMinimo != null && monedas.length == 1)
+                        Flexible(
+                          child: Text(
+                            precioMinimo == precioMaximo
+                                ? '${formatearPrecio(precioMinimo, monedas.first)}/h'
+                                : '${formatearPrecio(precioMinimo, monedas.first)} – '
+                                      '${formatearPrecio(precioMaximo!, monedas.first)}/h',
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        )
+                      else
+                        const Text('Consultar tarifas'),
                     ],
                   ),
+                  if (aforoMinimo != null && aforoMaximo != null) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(Icons.people_outline, size: 16),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            aforoMinimo == aforoMaximo
+                                ? 'Aforo: $aforoMinimo personas'
+                                : 'Aforo: $aforoMinimo–$aforoMaximo personas',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

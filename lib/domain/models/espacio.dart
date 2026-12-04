@@ -1,7 +1,5 @@
-import 'package:flutter_proyecto_reservar_espacios/domain/models/servicio_extra.dart';
 import 'package:flutter_proyecto_reservar_espacios/domain/models/contacto_local.dart';
-
-enum EtiquetaEspacio { popular, nuevo, terraza, silencioso, basico, vip }
+import 'package:flutter_proyecto_reservar_espacios/domain/models/lugar.dart';
 
 class Espacio {
   const Espacio({
@@ -11,18 +9,12 @@ class Espacio {
     required this.ubicacion,
     required this.horario,
     required this.condicionesUso,
-    required this.aforo,
     required this.imagenAsset,
     required this.imagenesAssets,
     required this.sitioWeb,
-    required this.serviciosDisponibles,
-    required this.actividades,
-    required this.equipamiento,
-    required this.precioHoraCentimos,
-    required this.moneda,
     required this.contacto,
     required this.destacado,
-    this.etiqueta = EtiquetaEspacio.basico,
+    required this.lugares,
   });
 
   final String id;
@@ -31,20 +23,16 @@ class Espacio {
   final String ubicacion;
   final String horario;
   final String condicionesUso;
-  final int aforo;
   final String imagenAsset;
   final List<String> imagenesAssets;
   final String? sitioWeb;
-  final List<ServicioExtra> serviciosDisponibles;
-  final List<String> actividades;
-  final List<String> equipamiento;
-  final int precioHoraCentimos;
-  final String moneda;
   final ContactoLocal contacto;
   final bool destacado;
-  final EtiquetaEspacio? etiqueta;
+  final List<Lugar> lugares;
 
+  // Conservamos este método para no romper las partes
+  // de la aplicación que ya lo utilizan.
   bool admiteActividad(String actividad) {
-    return actividades.contains(actividad);
+    return lugares.any((lugar) => lugar.admiteActividad(actividad));
   }
 }

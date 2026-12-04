@@ -5,7 +5,7 @@ enum EstadoReserva { confirmada, pendiente, cancelada }
 class ReservaDto {
   const ReservaDto({
     required this.id,
-    required this.espacioId,
+    required this.lugarId,
     required this.usuarioId,
     required this.actividad,
     required this.inicioIso,
@@ -17,10 +17,12 @@ class ReservaDto {
     required this.precioTotalCentimos,
     required this.moneda,
   });
-  //Los parametros cambian, en vez de nombrar a la clase son ids que referencian a la clase como si fuera la base de datos
+
+  // Identificadores que relacionan los datos.
   final String id;
-  final String espacioId;
+  final String lugarId;
   final String usuarioId;
+
   final String actividad;
   final String inicioIso;
   final String finIso;
