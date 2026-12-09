@@ -1,100 +1,79 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/estado_vacio.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/fondo_con_imagen.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/reservas/ui/mis_reservas_screen_widgets/tarjeta_reserva.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/estructura/estado_vacio.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/estructura/fondo_con_imagen.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/reservas/ui/widgets/tarjeta_reserva.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_proyecto_reservar_espacios/routing/rutas.dart';
 
-import '../../../app_dependencies.dart';
-import '../../../ui/perfil/ui/perfil_screen.dart';
-import '../../../ui/espacios/ui/espacio_detalle_screen.dart';
-import '../../../ui/espacios/view_models/detalle_espacio_view_model.dart';
-
-import '../../../domain/models/reserva.dart';
-import '../../../ui/core/ui/etiqueta_estado_reserva.dart';
-import '../../../ui/core/ui/tarjeta_seccion.dart';
-import '../../../utils/formato_utils.dart';
 import '../view_models/mis_reservas_view_model.dart';
 
-/// Muestra las reservas del usuario de demostración.
+/// Muestra únicamente las reservas del usuario de la sesión actual.
 class MisReservasScreen extends StatelessWidget {
-  const MisReservasScreen({
-    super.key,
-    required this.viewModel,
-    required this.dependencias,
-  });
+  const MisReservasScreen({super.key, required this.viewModel});
 
   final MisReservasViewModel viewModel;
-  final AppDependencies dependencias;
 
   @override
   Widget build(BuildContext context) {
-    final reservas = viewModel.reservas;
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mis reservas'),
-        actions: [
-          IconButton(
-            tooltip: 'Perfil',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PerfilScreen(
-                    viewModel: dependencias.perfilViewModel,
-                    dependencias: dependencias,
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.person_outline),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Mis reservas')),
       body: FondoConImagen(
         imagenFondo: "assets/images/Mapa_Kalos3.png",
-        child: reservas.isEmpty
-            ? const EstadoVacio(
+        child: ListenableBuilder(
+          listenable: viewModel,
+          builder: (context, child) {
+            final reservas = viewModel.reservas;
+
+            if (!viewModel.haySesion) {
+              return const EstadoVacio(
+                icono: Icons.lock_outline,
+                mensaje:
+                    'Tienes que iniciar sesión para consultar tus reservas.',
+              );
+            }
+
+            if (reservas.isEmpty) {
+              return const EstadoVacio(
                 icono: Icons.event_busy_outlined,
                 mensaje: 'Todavía no tienes reservas.',
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: reservas.length,
-                itemBuilder: (context, index) {
-                  final reserva = reservas[index];
+              );
+            }
 
-                  return TarjetaReserva(
-                    reserva: reserva,
-                    onVerDetalle: () {
-                      // Creamos el ViewModel del detalle.
-                      final detalleViewModel = DetalleEspacioViewModel(
-                        espacioId: reserva.espacio.id,
-                        espaciosRepository: dependencias.espaciosRepository,
-                        comentariosRepository:
-                            dependencias.comentariosRepository,
-                        disponibilidadRepository:
-                            dependencias.disponibilidadRepository,
-                        usuarioActual: dependencias.usuariosRepository
-                            .obtenerUsuarioDemo(),
-                      );
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: reservas.length,
+              itemBuilder: (context, index) {
+                final reserva = reservas[index];
 
-                      // Seleccionamos el mismo lugar que se reservó.
-                      detalleViewModel.seleccionarLugar(reserva.lugar.id);
+                return TarjetaReserva(
+                  reserva: reserva,
+                  onVerReserva: () {
+                    context.push(Rutas.reserva(reserva.id));
+                  },
+                  onConfirmar: () {
+                    final confirmada = viewModel.confirmarReserva(reserva.id);
 
-                      // Abrimos la pantalla de detalle.
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => DetalleEspacioScreen(
-                            viewModel: detalleViewModel,
-                            dependencias: dependencias,
-                          ),
+                    if (confirmada) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Reserva confirmada correctamente.'),
                         ),
                       );
-                    },
-                  );
-                },
-              ),
+                    }
+                  },
+                  onVerDetalle: () {
+                    context.push(
+                      Rutas.espacioConLugar(
+                        reserva.espacio.id,
+                        reserva.lugar.id,
+                      ),
+                    );
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

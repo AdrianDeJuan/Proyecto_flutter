@@ -8,7 +8,7 @@ import '../../../domain/models/comentario.dart';
 import '../../../domain/models/disponibilidad_dia.dart';
 import '../../../domain/models/espacio.dart';
 import '../../../domain/models/lugar.dart';
-import '../../../domain/models/usuario.dart';
+import '../../core/view_models/sesion_view_model.dart';
 
 /// Prepara la información que se muestra en el detalle de un espacio.
 class DetalleEspacioViewModel extends ChangeNotifier {
@@ -17,18 +17,28 @@ class DetalleEspacioViewModel extends ChangeNotifier {
     required EspaciosRepository espaciosRepository,
     required ComentariosRepository comentariosRepository,
     required DisponibilidadRepository disponibilidadRepository,
-    required Usuario usuarioActual,
+    required SesionViewModel sesionViewModel,
   }) : _espacioId = espacioId,
        _espaciosRepository = espaciosRepository,
        _comentariosRepository = comentariosRepository,
        _disponibilidadRepository = disponibilidadRepository,
-       _usuarioActual = usuarioActual;
+       _sesionViewModel = sesionViewModel {
+    _sesionViewModel.addListener(_notificarCambioSesion);
+  }
 
   final String _espacioId;
   final EspaciosRepository _espaciosRepository;
   final ComentariosRepository _comentariosRepository;
   final DisponibilidadRepository _disponibilidadRepository;
-  final Usuario _usuarioActual;
+  final SesionViewModel _sesionViewModel;
+
+  /// Indica si el usuario actual puede publicar opiniones.
+  bool get puedePublicarComentario => _sesionViewModel.haySesion;
+
+  /// Notifica cambios de sesión a la pantalla.
+  void _notificarCambioSesion() {
+    notifyListeners();
+  }
 
   String? _lugarSeleccionadoId;
   final List<Comentario> _comentariosTemporales = [];
@@ -39,21 +49,8 @@ class DetalleEspacioViewModel extends ChangeNotifier {
   // Lugares que pertenecen a este espacio.
   List<Lugar> get lugares => espacio?.lugares ?? const [];
 
-  // Lugar seleccionado. Si no se ha seleccionado ninguno,
-  // devolvemos el primero de la lista.
-  Lugar? get lugarSeleccionado {
-    final lugaresActuales = lugares;
-
-    if (lugaresActuales.isEmpty) return null;
-
-    for (final lugar in lugaresActuales) {
-      if (lugar.id == _lugarSeleccionadoId) {
-        return lugar;
-      }
-    }
-
-    return lugaresActuales.first;
-  }
+  /// Identificador del lugar solicitado al abrir el detalle, si lo hay.
+  String? get lugarSeleccionadoId => _lugarSeleccionadoId;
 
   /// Selecciona un lugar perteneciente al espacio actual.
   void seleccionarLugar(String lugarId) {
@@ -65,9 +62,7 @@ class DetalleEspacioViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Los comentarios siguen asociados al espacio completo.
-
-  // Combina las opiniones originales con las opiniones temporales.
+  // Los comentarios originales y temporales se muestran asociados al espacio.
   List<Comentario> get comentarios {
     final comentariosOriginales = _comentariosRepository.obtenerPorEspacio(
       _espacioId,
@@ -79,15 +74,6 @@ class DetalleEspacioViewModel extends ChangeNotifier {
     resultado.sort((a, b) => b.fecha.compareTo(a.fecha));
 
     return List.unmodifiable(resultado);
-  }
-
-  // La disponibilidad corresponde al lugar seleccionado.
-  List<DisponibilidadDia> get disponibilidad {
-    final lugar = lugarSeleccionado;
-
-    if (lugar == null) return const [];
-
-    return _disponibilidadRepository.obtenerSieteDias(lugar.id);
   }
 
   /// Obtiene la disponibilidad de un lugar concreto.
@@ -117,13 +103,14 @@ class DetalleEspacioViewModel extends ChangeNotifier {
   /// Número total de opiniones del espacio.
   int get numeroOpiniones => comentarios.length;
 
-  /// Añade una opinión de demostración al espacio.
   /// Añade una opinión temporal durante la visita al detalle.
   void agregarComentario({required String texto, required int puntuacion}) {
     final espacioActual = espacio;
     final textoLimpio = texto.trim();
+    final autor = _sesionViewModel.usuarioActual;
 
-    if (espacioActual == null ||
+    if (autor == null ||
+        espacioActual == null ||
         textoLimpio.isEmpty ||
         puntuacion < 1 ||
         puntuacion > 5) {
@@ -133,7 +120,7 @@ class DetalleEspacioViewModel extends ChangeNotifier {
     final comentario = Comentario(
       id: 'co_${DateTime.now().microsecondsSinceEpoch}',
       espacioId: espacioActual.id,
-      autor: _usuarioActual,
+      autor: autor,
       puntuacion: puntuacion,
       texto: textoLimpio,
       fecha: DateTime.now(),
@@ -143,5 +130,11 @@ class DetalleEspacioViewModel extends ChangeNotifier {
     _comentariosTemporales.add(comentario);
 
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sesionViewModel.removeListener(_notificarCambioSesion);
+    super.dispose();
   }
 }

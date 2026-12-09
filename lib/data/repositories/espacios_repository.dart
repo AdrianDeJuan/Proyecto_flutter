@@ -8,12 +8,13 @@ import '../../domain/models/espacio.dart' as dominio;
 import '../../domain/models/lugar.dart' as dominioLugar;
 import '../../domain/models/servicio_extra.dart';
 
-/// Consulta los espacios y convierte sus DTO a modelos de dominio.
+/// Obtiene los espacios de la fuente de datos, valida sus relaciones
+/// y convierte sus DTO a modelos de dominio.
 class EspaciosRepository {
   EspaciosRepository({required DatosSimuladosService service}) {
     final espaciosDto = service.leerEspacios();
 
-    // Comprobamos los identificadores y datos de los espacios.
+    //{} es un set es decir no permite duplicados en la lista y [] lista normal que si permite
     final identificadoresEspacios = <String>{};
     final identificadoresLugares = <String>{};
 
@@ -23,9 +24,9 @@ class EspaciosRepository {
         throw StateError('Hay un identificador de espacio vacío o duplicado.');
       }
 
-      if (espacio.nombre.trim().isEmpty) {
+      if (espacio.nombre.trim().isEmpty || espacio.ubicacion.trim().isEmpty) {
         throw FormatException(
-          'El espacio ${espacio.id} no tiene un nombre válido.',
+          'El espacio ${espacio.id} no tiene nombre o ubicación válidos.',
         );
       }
 
@@ -35,7 +36,17 @@ class EspaciosRepository {
         );
       }
 
-      // Comprobamos los lugares de cada espacio.
+      // El contacto forma parte de los datos generales del espacio.
+      final contacto = espacio.contacto;
+      if (contacto.id.trim().isEmpty ||
+          contacto.nombre.trim().isEmpty ||
+          contacto.telefono.trim().isEmpty ||
+          contacto.correo.trim().isEmpty) {
+        throw FormatException(
+          'Los datos de contacto del espacio ${espacio.id} están incompletos.',
+        );
+      }
+
       for (final lugar in espacio.lugares) {
         if (lugar.id.trim().isEmpty || !identificadoresLugares.add(lugar.id)) {
           throw StateError(
@@ -48,7 +59,34 @@ class EspaciosRepository {
             lugar.precioHoraCentimos < 0 ||
             lugar.moneda.trim().isEmpty) {
           throw FormatException(
-            'Los datos del lugar ${lugar.id} no son válidos.',
+            'Los datos básicos del lugar ${lugar.id} no son válidos.',
+          );
+        }
+
+        // Los servicios compartidos entre lugares pueden repetir ID,
+        // pero dentro de un mismo lugar no debe haber duplicados.
+        final identificadoresServicios = <String>{};
+        for (final servicio in lugar.serviciosDisponibles) {
+          if (servicio.id.trim().isEmpty ||
+              !identificadoresServicios.add(servicio.id)) {
+            throw StateError(
+              'Hay un servicio vacío o duplicado en el lugar ${lugar.id}.',
+            );
+          }
+
+          if (servicio.nombre.trim().isEmpty ||
+              servicio.descripcion.trim().isEmpty ||
+              servicio.precioCentimos < 0) {
+            throw FormatException(
+              'Los datos del servicio ${servicio.id} del lugar '
+              '${lugar.id} no son válidos.',
+            );
+          }
+        }
+
+        if (lugar.actividades.any((actividad) => actividad.trim().isEmpty)) {
+          throw FormatException(
+            'El lugar ${lugar.id} contiene una actividad vacía.',
           );
         }
       }
@@ -141,6 +179,4 @@ class EspaciosRepository {
       precioCentimos: dto.precioCentimos,
     );
   }
-
-  /// Convierte el enum de datos al enum equivalente del dominio.
 }

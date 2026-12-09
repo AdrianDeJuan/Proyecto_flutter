@@ -1,162 +1,235 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/acceso/ui/widgets/encabezado_acceso.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_proyecto_reservar_espacios/routing/rutas.dart';
 
 import '../../../app_dependencies.dart';
-import '../../espacios/ui/espacios_screen.dart';
-import 'registro_screen.dart';
+import '../../core/ui/estructura/dialogo_confirmacion.dart';
+import '../../../routing/redireccion_sesion.dart';
+import '../view_models/login_view_model.dart';
 import 'widgets/contenedor_con_fondo.dart';
+import 'widgets/encabezado_acceso.dart';
 
-/// Pantalla de acceso de demostración.
-/// No autentica contra un servidor: permite entrar al catálogo.
-class LoginScreen extends StatelessWidget {
-  const LoginScreen({super.key, required this.dependencias});
+/// Pantalla de acceso a la aplicación.
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({
+    super.key,
+    required this.dependencias,
+    this.nombreInicial = '',
+    this.correoInicial = '',
+    this.cuentaCreada = false,
+    this.destinoPendiente,
+  });
 
-  // Recibimos las dependencias creadas al iniciar la aplicación.
   final AppDependencies dependencias;
+  final String nombreInicial;
+  final String correoInicial;
+  final bool cuentaCreada;
+  final String? destinoPendiente;
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  late final LoginViewModel _viewModel;
+  late final TextEditingController _nombreController;
+  late final TextEditingController _correoController;
+  bool _mostrandoDialogo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = widget.dependencias.crearLoginViewModel(
+      nombreInicial: widget.nombreInicial,
+      correoInicial: widget.correoInicial,
+    );
+    _nombreController = TextEditingController(text: widget.nombreInicial);
+    _correoController = TextEditingController(text: widget.correoInicial);
+  }
+
+  @override
+  void dispose() {
+    _nombreController.dispose();
+    _correoController.dispose();
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  void _iniciarSesion() {
+    final formularioValido = _formKey.currentState?.validate() ?? false;
+    if (!formularioValido) return;
+
+    final accesoCorrecto = _viewModel.iniciarSesion();
+    if (!accesoCorrecto || !mounted) return;
+
+    // Solo después de validar el usuario se recupera el destino protegido.
+    final destino = esDestinoInternoPermitido(widget.destinoPendiente)
+        ? widget.destinoPendiente!
+        : Rutas.espacios;
+    context.go(destino);
+  }
+
+  void _abrirRegistro() {
+    context.push(Rutas.registroConDestino(widget.destinoPendiente));
+  }
+
+  Future<void> _irAlCatalogo() async {
+    if (_viewModel.tieneCambios) {
+      final confirmado = await mostrarDialogoConfirmacion(
+        context,
+        titulo: 'Descartar cambios',
+        mensaje:
+            'Se eliminarán los datos introducidos en el formulario de acceso.',
+        textoConfirmar: 'Explorar espacios',
+      );
+      if (!confirmado || !mounted) return;
+    }
+
+    context.go(Rutas.espacios);
+  }
+
+  Future<void> _limpiarFormulario() async {
+    if (_viewModel.tieneCambios) {
+      final confirmado = await mostrarDialogoConfirmacion(
+        context,
+        titulo: 'Limpiar formulario',
+        mensaje: 'Se eliminarán el nombre y el correo introducidos.',
+        textoConfirmar: 'Limpiar',
+      );
+      if (!confirmado || !mounted) return;
+    }
+
+    _nombreController.clear();
+    _correoController.clear();
+    _viewModel.limpiar();
+    _formKey.currentState?.reset();
+  }
+
+  Future<void> _confirmarSalida() async {
+    if (_mostrandoDialogo || !_viewModel.tieneCambios) return;
+    _mostrandoDialogo = true;
+
+    final confirmado = await mostrarDialogoConfirmacion(
+      context,
+      titulo: 'Descartar cambios',
+      mensaje: 'Se perderán los datos introducidos en el formulario de acceso.',
+      textoConfirmar: 'Descartar cambios',
+    );
+
+    _mostrandoDialogo = false;
+    if (!mounted || !confirmado) return;
+
+    // Si se abandona Acceso expresamente, se continúa en el catálogo público.
+    context.go(Rutas.espacios);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ContenedorAcceso(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 16),
-
-            const EncabezadoAcceso(titulo: "Inicia sesion"),
-
-            const SizedBox(height: 8),
-
-            const Text(
-              'Encuentra el espacio adecuado para tu actividad.',
-              textAlign: TextAlign.center,
-            ),
-
-            const SizedBox(height: 28),
-
-            // Campo de correo electrónico.
-            const TextField(
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: 'Correo electrónico',
-                prefixIcon: Icon(Icons.email_outlined),
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Campo de contraseña.
-            const TextField(
-              obscureText: true,
-              decoration: InputDecoration(
-                labelText: 'Contraseña',
-                prefixIcon: Icon(Icons.lock_outline),
-              ),
-            ),
-
-            const SizedBox(height: 22),
-
-            // Botón de acceso simulado.
-            FilledButton(
-              onPressed: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => EspaciosScreen(
-                      viewModel: dependencias.espaciosViewModel,
-                      dependencias: dependencias,
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, child) {
+        return PopScope<Object?>(
+          canPop: !_viewModel.tieneCambios,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) _confirmarSalida();
+          },
+          child: Scaffold(
+            body: ContenedorAcceso(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 16),
+                    const EncabezadoAcceso(titulo: 'Inicia sesión'),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Encuentra el espacio adecuado para tu actividad.',
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                  (route) => false,
-                );
-              },
-              child: const Text('Entrar'),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Botones de acceso social simulado.
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => EspaciosScreen(
-                            viewModel: dependencias.espaciosViewModel,
-                            dependencias: dependencias,
+                    const SizedBox(height: 24),
+                    if (widget.cuentaCreada) ...[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .secondaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Text(
+                          'Cuenta creada. Ya puedes iniciar sesión.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+                    TextFormField(
+                      controller: _nombreController,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Nombre completo',
+                        prefixIcon: Icon(Icons.person_outline),
+                      ),
+                      onChanged: _viewModel.cambiarNombre,
+                      validator: _viewModel.validarNombre,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _correoController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      decoration: const InputDecoration(
+                        labelText: 'Correo electrónico',
+                        prefixIcon: Icon(Icons.email_outlined),
+                      ),
+                      onChanged: _viewModel.cambiarCorreo,
+                      validator: _viewModel.validarCorreo,
+                      onFieldSubmitted: (_) => _iniciarSesion(),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_viewModel.mensajeError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          _viewModel.mensajeError!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        (route) => false,
-                      );
-                    },
-                    icon: const Icon(Icons.g_mobiledata, size: 26),
-                    label: const Text('Google'),
-                  ),
-                ),
-
-                const SizedBox(width: 16),
-
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => EspaciosScreen(
-                            viewModel: dependencias.espaciosViewModel,
-                            dependencias: dependencias,
-                          ),
-                        ),
-                        (route) => false,
-                      );
-                    },
-                    icon: const Icon(Icons.phone_iphone_outlined),
-                    label: const Text('Apple'),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Acceso al formulario de registro.
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const RegistroScreen(),
-                  ),
-                );
-              },
-              child: const Text('¿No tienes cuenta? Regístrate'),
-            ),
-
-            const SizedBox(height: 4),
-
-            // Acceso a la aplicación sin iniciar sesión.
-            TextButton(
-              onPressed: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => EspaciosScreen(
-                      viewModel: dependencias.espaciosViewModel,
-                      dependencias: dependencias,
+                      ),
+                    FilledButton(
+                      onPressed: _iniciarSesion,
+                      child: const Text('Entrar'),
                     ),
-                  ),
-                  (route) => false,
-                );
-              },
-              child: const Text('Continuar sin iniciar sesión'),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _limpiarFormulario,
+                      icon: const Icon(Icons.cleaning_services_outlined),
+                      label: const Text('Limpiar'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: _abrirRegistro,
+                      child: const Text('¿No tienes cuenta? Regístrate'),
+                    ),
+                    TextButton(
+                      onPressed: _irAlCatalogo,
+                      child: const Text('Explorar espacios'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

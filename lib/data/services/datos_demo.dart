@@ -7,6 +7,7 @@ import '../models/contacto_local_dto.dart';
 import '../models/espacio_dto.dart';
 import '../models/lugar_dto.dart';
 import '../models/reserva_dto.dart';
+import '../models/horario_reserva_dto.dart';
 import '../models/usuario_dto.dart';
 
 // ======================================================
@@ -16,7 +17,7 @@ import '../models/usuario_dto.dart';
 final fechaReferenciaDemo = DateTime.now();
 
 // ======================================================
-// CONTACTO DE LA LIGA POKÉMON
+// CONTACTOS
 // ======================================================
 
 const contactoLiga = ContactoLocalDto(
@@ -26,9 +27,48 @@ const contactoLiga = ContactoLocalDto(
   correo: 'malva@kalos.example',
 );
 
+const contactoBastionBatalla = ContactoLocalDto(
+  id: 'c2',
+  nombre: 'Recepción del Bastión Batalla',
+  telefono: '600 000 102',
+  correo: 'bastion@kalos.example',
+);
+
+const contactoPalacioCenit = ContactoLocalDto(
+  id: 'c3',
+  nombre: 'Administración del Palacio Cénit',
+  telefono: '600 000 103',
+  correo: 'palacio@kalos.example',
+);
+
+const contactoTorreMaestra = ContactoLocalDto(
+  id: 'c4',
+  nombre: 'Recepción de la Torre Maestra',
+  telefono: '600 000 104',
+  correo: 'torremaestra@kalos.example',
+);
+
+const contactoTorrePrisma = ContactoLocalDto(
+  id: 'c5',
+  nombre: 'Información de la Torre Prisma',
+  telefono: '600 000 105',
+  correo: 'torreprisma@kalos.example',
+);
+
+const contactoHotelRicachilton = ContactoLocalDto(
+  id: 'c6',
+  nombre: 'Recepción del Gran Hotel Ricachilton',
+  telefono: '600 000 106',
+  correo: 'hotel@kalos.example',
+);
+
 // ======================================================
 // SERVICIOS EXTRA
 // ======================================================
+
+// ------------------------------------------------------
+// SERVICIOS DE LA LIGA POKÉMON
+// ------------------------------------------------------
 
 // Efecto especial de la Cámara de la Marea.
 
@@ -71,28 +111,32 @@ const efectoDragon = ServicioExtraDto(
 );
 
 // Entrenamiento con un miembro del Alto Mando.
+
 const entrenamientoAltoMandoMalva = ServicioExtraDto(
   id: 'entrenamiento_alto_mando_malva',
   nombre: 'Entrenamiento con Malva',
-  descripcion: 'Sesión especial de entrenamiento dirigida por Malva alto mando del tipo fuego.',
+  descripcion: 'Sesión especial de entrenamiento dirigida por Malva, alto mando del tipo fuego.',
   precioCentimos: 12000,
 );
+
 const entrenamientoAltoMandoWikstrom = ServicioExtraDto(
   id: 'entrenamiento_alto_mando_wikstrom',
   nombre: 'Entrenamiento con Wikstrom',
-  descripcion: 'Sesión especial de entrenamiento dirigida por Wikstrom alto mando del tipo acero.',
+  descripcion: 'Sesión especial de entrenamiento dirigida por Wikstrom, alto mando del tipo acero.',
   precioCentimos: 12000,
 );
+
 const entrenamientoAltoMandoSiebold = ServicioExtraDto(
   id: 'entrenamiento_alto_mando_siebold',
   nombre: 'Entrenamiento con Siebold',
-  descripcion: 'Sesión especial de entrenamiento dirigida por Siebold alto mando del tipo agua.',
+  descripcion: 'Sesión especial de entrenamiento dirigida por Siebold, alto mando del tipo agua.',
   precioCentimos: 12000,
 );
+
 const entrenamientoAltoMandoDrasna = ServicioExtraDto(
   id: 'entrenamiento_alto_mando_drasna',
   nombre: 'Entrenamiento con Drasna',
-  descripcion: 'Sesión especial de entrenamiento dirigida por Drasna alto mando del tipo dragon.',
+  descripcion: 'Sesión especial de entrenamiento dirigida por Drasna, alto mando del tipo dragón.',
   precioCentimos: 12000,
 );
 
@@ -106,6 +150,64 @@ const entrenamientoCampeona = ServicioExtraDto(
   precioCentimos: 20000,
 );
 
+// ------------------------------------------------------
+// SERVICIOS DE LOS NUEVOS ESPACIOS
+// ------------------------------------------------------
+
+// Bastión Batalla.
+
+const arbitrajeTorneos = ServicioExtraDto(
+  id: 'arbitraje_torneos',
+  nombre: 'Arbitraje oficial',
+  descripcion: 'Supervisión de combates y torneos por personal especializado.',
+  precioCentimos: 4000,
+);
+
+// Palacio Cénit.
+
+const montajePalacio = ServicioExtraDto(
+  id: 'montaje_palacio',
+  nombre: 'Montaje de eventos',
+  descripcion:
+      'Decoración y preparación de las instalaciones para eventos especiales.',
+  precioCentimos: 6000,
+);
+
+// Torre Maestra.
+
+const entrenamientoMega = ServicioExtraDto(
+  id: 'entrenamiento_mega',
+  nombre: 'Asesoramiento en Megaevolución',
+  descripcion:
+      'Sesión de orientación y entrenamiento especializado en Megaevolución.',
+  precioCentimos: 10000,
+);
+
+// Torre Prisma.
+
+const soporteTecnicoPrisma = ServicioExtraDto(
+  id: 'soporte_tecnico_prisma',
+  nombre: 'Soporte tecnológico',
+  descripcion: 'Asistencia técnica y preparación de equipos para actividades y exhibiciones.',
+  precioCentimos: 5000,
+);
+
+// Gran Hotel Ricachilton.
+
+const cateringHotel = ServicioExtraDto(
+  id: 'catering_hotel',
+  nombre: 'Servicio de catering',
+  descripcion: 'Servicio de comida y bebida para reuniones y celebraciones.',
+  precioCentimos: 8000,
+);
+
+const decoracionHotel = ServicioExtraDto(
+  id: 'decoracion_hotel',
+  nombre: 'Decoración de eventos',
+  descripcion: 'Decoración personalizada para celebraciones y acontecimientos especiales.',
+  precioCentimos: 5000,
+);
+
 // ======================================================
 // USUARIO DE DEMOSTRACIÓN
 // ======================================================
@@ -115,10 +217,14 @@ const usuariosDemo = <UsuarioDto>[
 ];
 
 // ======================================================
-// LIGA POKÉMON Y SUS LUGARES
+// ESPACIOS Y SUS LUGARES
 // ======================================================
 
 const espaciosDemo = <EspacioDto>[
+  // ====================================================
+  // ESPACIO 1: LIGA POKÉMON DE KALOS
+  // ====================================================
+
   EspacioDto(
     id: 'e1',
     nombre: 'Liga Pokémon de Kalos',
@@ -268,18 +374,376 @@ const espaciosDemo = <EspacioDto>[
       ),
     ],
   ),
+
+  // ====================================================
+  // ESPACIO 2: BASTIÓN BATALLA
+  // ====================================================
+  EspacioDto(
+    id: 'e2',
+    nombre: 'Bastión Batalla',
+    descripcion:
+        'Una prestigiosa instalación de Kalos dedicada a la '
+        'organización de combates, torneos y competiciones Pokémon. '
+        'Sus instalaciones permiten reunir a entrenadores '
+        'de toda la región.',
+    ubicacion: 'Kalos · Ruta 7',
+    horario: '09:00–21:00',
+    condicionesUso:
+        'Respetar las normas de competición, cuidar el equipamiento '
+        'y seguir las indicaciones del personal organizador.',
+    imagenAsset: 'assets/images/Bastion batalla.jpg',
+    imagenesAssets: [
+      'assets/images/Arena de combate bastion batalla.jpg',
+      'assets/images/Patio de entrenamiento bastion batalla.jpg',
+    ],
+    sitioWeb: null,
+    contacto: contactoBastionBatalla,
+    destacado: false,
+    lugares: [
+      LugarDto(
+        id: 'l_bastion_arena',
+        nombre: 'Arena de Combate',
+        descripcion:
+            'Gran campo de combate preparado para enfrentamientos '
+            'individuales, dobles y torneos Pokémon.',
+        aforo: 32,
+        serviciosDisponibles: [arbitrajeTorneos],
+        actividades: [
+          'Combates Pokémon',
+          'Torneos Pokémon',
+          'Competiciones individuales y dobles',
+        ],
+        equipamiento: [
+          'Campo de combate',
+          'Marcadores de puntuación',
+          'Gradas para espectadores',
+          'Sistema de megafonía',
+        ],
+        precioHoraCentimos: 7500,
+        moneda: 'PKD',
+      ),
+      LugarDto(
+        id: 'l_bastion_patio',
+        nombre: 'Patio de Entrenamiento',
+        descripcion:
+            'Espacio abierto destinado a entrenamientos, '
+            'prácticas de combate y preparación de equipos Pokémon.',
+        aforo: 18,
+        serviciosDisponibles: [arbitrajeTorneos],
+        actividades: [
+          'Entrenamiento Pokémon',
+          'Prácticas de combate',
+          'Preparación de equipos',
+        ],
+        equipamiento: [
+          'Zonas de entrenamiento',
+          'Material de práctica',
+          'Marcadores',
+          'Zona de descanso',
+        ],
+        precioHoraCentimos: 5000,
+        moneda: 'PKD',
+      ),
+    ],
+  ),
+
+  // ====================================================
+  // ESPACIO 3: PALACIO CÉNIT
+  // ====================================================
+  EspacioDto(
+    id: 'e3',
+    nombre: 'Palacio Cénit',
+    descripcion:
+        'Majestuoso palacio de Kalos rodeado de jardines y '
+        'amplios espacios históricos. Sus instalaciones son '
+        'ideales para celebraciones, recepciones y eventos especiales.',
+    ubicacion: 'Kalos · Ruta 6',
+    horario: '09:00–22:00',
+    condicionesUso:
+        'Respetar el carácter histórico del palacio, mantener '
+        'las instalaciones en buen estado y seguir las indicaciones '
+        'del personal.',
+    imagenAsset: 'assets/images/Palacio cenit.jpg',
+    imagenesAssets: [
+      'assets/images/Gran salon palacio cenit.jpg',
+      'assets/images/Palacio Zenit jardines del palacio.jpg',
+    ],
+    sitioWeb: null,
+    contacto: contactoPalacioCenit,
+    destacado: false,
+    lugares: [
+      LugarDto(
+        id: 'l_palacio_salon',
+        nombre: 'Gran Salón',
+        descripcion:
+            'Elegante salón interior destinado a recepciones, '
+            'celebraciones y acontecimientos sociales.',
+        aforo: 60,
+        serviciosDisponibles: [montajePalacio],
+        actividades: [
+          'Celebraciones',
+          'Recepciones oficiales',
+          'Eventos sociales',
+        ],
+        equipamiento: [
+          'Mesas y sillas',
+          'Escenario',
+          'Iluminación ambiental',
+          'Sistema de sonido',
+        ],
+        precioHoraCentimos: 10000,
+        moneda: 'PKD',
+      ),
+      LugarDto(
+        id: 'l_palacio_jardines',
+        nombre: 'Jardines del Palacio',
+        descripcion:
+            'Espacio exterior rodeado de vegetación y fuentes, '
+            'perfecto para eventos al aire libre.',
+        aforo: 40,
+        serviciosDisponibles: [montajePalacio],
+        actividades: ['Eventos al aire libre', 'Exposiciones', 'Celebraciones'],
+        equipamiento: [
+          'Zonas ajardinadas',
+          'Fuentes ornamentales',
+          'Iluminación exterior',
+          'Zona de recepción',
+        ],
+        precioHoraCentimos: 7000,
+        moneda: 'PKD',
+      ),
+    ],
+  ),
+
+  // ====================================================
+  // ESPACIO 4: TORRE MAESTRA
+  // ====================================================
+  EspacioDto(
+    id: 'e4',
+    nombre: 'Torre Maestra',
+    descripcion:
+        'Emblemática torre de Ciudad Yantra, conocida por su '
+        'relación con la Megaevolución. Sus instalaciones están '
+        'dedicadas al aprendizaje y entrenamiento avanzado de Pokémon.',
+    ubicacion: 'Kalos · Ciudad Yantra',
+    horario: '09:00–20:00',
+    condicionesUso:
+        'Seguir las normas de seguridad durante los entrenamientos '
+        'y utilizar correctamente el equipamiento de las instalaciones.',
+    imagenAsset: 'assets/images/Torre maestra.jpg',
+    imagenesAssets: [
+      'assets/images/Torre maestra sala de entrenamiento.jpg',
+      'assets/images/Torre maestra plataforma de la megaevolucion.jpg',
+    ],
+    sitioWeb: null,
+    contacto: contactoTorreMaestra,
+    destacado: false,
+    lugares: [
+      LugarDto(
+        id: 'l_maestra_entrenamiento',
+        nombre: 'Sala de Entrenamiento',
+        descripcion:
+            'Sala preparada para sesiones de entrenamiento avanzado '
+            'y aprendizaje de técnicas especiales.',
+        aforo: 20,
+        serviciosDisponibles: [entrenamientoMega],
+        actividades: [
+          'Entrenamiento Pokémon',
+          'Preparación para combates',
+          'Aprendizaje de técnicas especiales',
+        ],
+        equipamiento: [
+          'Zona de entrenamiento',
+          'Material de práctica',
+          'Paneles informativos',
+          'Zona de descanso',
+        ],
+        precioHoraCentimos: 8500,
+        moneda: 'PKD',
+      ),
+      LugarDto(
+        id: 'l_maestra_megaevolucion',
+        nombre: 'Plataforma de Megaevolución',
+        descripcion:
+            'Espacio especializado para demostraciones y prácticas '
+            'relacionadas con la energía de la Megaevolución.',
+        aforo: 12,
+        serviciosDisponibles: [entrenamientoMega],
+        actividades: [
+          'Prácticas de Megaevolución',
+          'Demostraciones Pokémon',
+          'Entrenamiento avanzado',
+        ],
+        equipamiento: [
+          'Plataforma de combate',
+          'Dispositivos de medición energética',
+          'Pantallas informativas',
+          'Sistema de seguridad',
+        ],
+        precioHoraCentimos: 12000,
+        moneda: 'PKD',
+      ),
+    ],
+  ),
+
+  // ====================================================
+  // ESPACIO 5: TORRE PRISMA
+  // ====================================================
+  EspacioDto(
+    id: 'e5',
+    nombre: 'Torre Prisma',
+    descripcion:
+        'La emblemática torre de Ciudad Luminalia, símbolo de '
+        'la ciudad y referente de innovación tecnológica. '
+        'Sus espacios están preparados para actividades, '
+        'exhibiciones y combates Pokémon.',
+    ubicacion: 'Kalos · Ciudad Luminalia',
+    horario: '09:00–21:00',
+    condicionesUso:
+        'Respetar las instalaciones tecnológicas, seguir las '
+        'indicaciones del personal y utilizar correctamente '
+        'los equipos disponibles.',
+    imagenAsset: 'assets/images/Torre ciudad iluminalia.jpg',
+    imagenesAssets: [
+      'assets/images/Torre prisma arena de combate.jpg',
+      'assets/images/Torre prisma sala de exhibiciones.jpg',
+    ],
+    sitioWeb: null,
+    contacto: contactoTorrePrisma,
+    destacado: false,
+    lugares: [
+      LugarDto(
+        id: 'l_prisma_arena',
+        nombre: 'Arena Prisma',
+        descripcion:
+            'Espacio de combate equipado con sistemas tecnológicos '
+            'para organizar enfrentamientos y actividades Pokémon.',
+        aforo: 24,
+        serviciosDisponibles: [soporteTecnicoPrisma],
+        actividades: [
+          'Combates Pokémon',
+          'Entrenamiento Pokémon',
+          'Exhibiciones tecnológicas',
+        ],
+        equipamiento: [
+          'Campo de combate',
+          'Pantallas digitales',
+          'Marcadores electrónicos',
+          'Sistema de iluminación',
+        ],
+        precioHoraCentimos: 9000,
+        moneda: 'PKD',
+      ),
+      LugarDto(
+        id: 'l_prisma_exhibiciones',
+        nombre: 'Sala de Exhibiciones',
+        descripcion:
+            'Sala preparada para presentaciones, demostraciones '
+            'tecnológicas y exhibiciones relacionadas con el mundo Pokémon.',
+        aforo: 35,
+        serviciosDisponibles: [soporteTecnicoPrisma],
+        actividades: [
+          'Exposiciones',
+          'Presentaciones',
+          'Demostraciones tecnológicas',
+        ],
+        equipamiento: [
+          'Proyectores',
+          'Pantallas digitales',
+          'Sistema de sonido',
+          'Iluminación ambiental',
+        ],
+        precioHoraCentimos: 7500,
+        moneda: 'PKD',
+      ),
+    ],
+  ),
+
+  // ====================================================
+  // ESPACIO 6: GRAN HOTEL RICACHILTON
+  // ====================================================
+  EspacioDto(
+    id: 'e6',
+    nombre: 'Gran Hotel Ricachilton',
+    descripcion:
+        'Prestigioso hotel de Ciudad Luminalia conocido por '
+        'sus instalaciones exclusivas y su atención distinguida. '
+        'Ofrece espacios para reuniones, celebraciones y eventos '
+        'de alto nivel.',
+    ubicacion: 'Kalos · Ciudad Luminalia',
+    horario: '08:00–23:00',
+    condicionesUso:
+        'Mantener el orden, respetar las instalaciones y cumplir '
+        'las normas de organización de eventos del hotel.',
+    imagenAsset: 'assets/images/Gran hotel ricachilton.png',
+    imagenesAssets: [
+      'assets/images/Gran hotel ricachilton salon de banquetes.jpg',
+      'assets/images/Gran hotel ricachilton sala de reuniones.jpg',
+    ],
+    sitioWeb: null,
+    contacto: contactoHotelRicachilton,
+    destacado: false,
+    lugares: [
+      LugarDto(
+        id: 'l_hotel_banquetes',
+        nombre: 'Salón de Banquetes',
+        descripcion:
+            'Amplio salón elegante para organizar celebraciones, '
+            'banquetes y reuniones de carácter especial.',
+        aforo: 80,
+        serviciosDisponibles: [cateringHotel, decoracionHotel],
+        actividades: ['Celebraciones', 'Banquetes', 'Eventos sociales'],
+        equipamiento: [
+          'Mesas y sillas',
+          'Escenario',
+          'Iluminación decorativa',
+          'Sistema de sonido',
+        ],
+        precioHoraCentimos: 11000,
+        moneda: 'PKD',
+      ),
+      LugarDto(
+        id: 'l_hotel_reuniones',
+        nombre: 'Sala de Reuniones',
+        descripcion:
+            'Sala privada y confortable destinada a reuniones, '
+            'encuentros profesionales y planificación de eventos.',
+        aforo: 20,
+        serviciosDisponibles: [cateringHotel],
+        actividades: [
+          'Reuniones',
+          'Encuentros profesionales',
+          'Planificación de eventos',
+        ],
+        equipamiento: [
+          'Mesa de reuniones',
+          'Sillas',
+          'Pantalla de presentación',
+          'Conexión audiovisual',
+        ],
+        precioHoraCentimos: 6000,
+        moneda: 'PKD',
+      ),
+    ],
+  ),
 ];
 
 // ======================================================
 // RESERVAS DE DEMOSTRACIÓN
 // ======================================================
 
-// Creamos una reserva para mañana a las 10:00.
-// Solo se reserva la Cámara de la Marea.
+// Creamos dos reservas de demostración:
+// - Una reserva confirmada en la Liga Pokémon.
+// - Una reserva pendiente en el Bastión Batalla.
 
 final reservasDemo = crearReservasDemo(fechaReferenciaDemo);
 
 List<ReservaDto> crearReservasDemo(DateTime referencia) {
+  // ----------------------------------------------------
+  // RESERVA 1: LIGA POKÉMON
+  // Mañana a las 10:00.
+  // ----------------------------------------------------
+
   final inicio = DateTime(
     referencia.year,
     referencia.month,
@@ -289,18 +753,40 @@ List<ReservaDto> crearReservasDemo(DateTime referencia) {
 
   final fin = inicio.add(const Duration(hours: 2));
 
+  // ----------------------------------------------------
+  // RESERVA 2: BASTIÓN BATALLA
+  // Dentro de dos días a las 13:00.
+  // ----------------------------------------------------
+
+  final inicioBastion = DateTime(
+    referencia.year,
+    referencia.month,
+    referencia.day + 2,
+    13,
+  );
+
+  final finBastion = inicioBastion.add(const Duration(hours: 2));
+
   return List.unmodifiable([
+    // --------------------------------------------------
+    // RESERVA 1: CÁMARA DE LA MAREA
+    // --------------------------------------------------
+
     ReservaDto(
       id: 'r1',
       lugarId: 'l_liga_agua',
       usuarioId: 'u1',
       actividad: 'Combates Pokémon',
-      inicioIso: inicio.toIso8601String(),
-      finIso: fin.toIso8601String(),
+      horarios: [
+        HorarioReservaDto(
+          inicioIso: inicio.toIso8601String(),
+          finIso: fin.toIso8601String(),
+        ),
+      ],
       asistentes: 8,
       codigoEstado: 'CONF',
       serviciosContratados: [
-        ServicioContratadoDto(
+        const ServicioContratadoDto(
           servicioId: 'efecto_agua',
           nombre: 'Efectos especiales de agua',
           precioCentimos: 2500,
@@ -310,15 +796,43 @@ List<ReservaDto> crearReservasDemo(DateTime referencia) {
       precioTotalCentimos: 12500,
       moneda: 'PKD',
     ),
+
+    // --------------------------------------------------
+    // RESERVA 2: ARENA DE COMBATE DEL BASTIÓN
+    // --------------------------------------------------
+    ReservaDto(
+      id: 'r2',
+      lugarId: 'l_bastion_arena',
+      usuarioId: 'u1',
+      actividad: 'Torneos Pokémon',
+      horarios: [
+        HorarioReservaDto(
+          inicioIso: inicioBastion.toIso8601String(),
+          finIso: finBastion.toIso8601String(),
+        ),
+      ],
+      asistentes: 12,
+      codigoEstado: 'PEND',
+      serviciosContratados: [
+        const ServicioContratadoDto(
+          servicioId: 'arbitraje_torneos',
+          nombre: 'Arbitraje oficial',
+          precioCentimos: 4000,
+        ),
+      ],
+      tarifaHoraCentimos: 7500,
+      precioTotalCentimos: 19000,
+      moneda: 'PKD',
+    ),
   ]);
 }
 
 // ======================================================
-// COMENTARIOS DE LA LIGA POKÉMON
+// COMENTARIOS DE LOS ESPACIOS
 // ======================================================
 
 // Los comentarios pertenecen al espacio completo,
-// no a cada cámara de combate.
+// no a cada lugar reservable.
 
 const comentariosDemo = <ComentarioDto>[
   ComentarioDto(
@@ -360,7 +874,7 @@ List<DisponibilidadDiaDto> crearDisponibilidadDemo(DateTime referencia) {
 
   // Recorremos todos los espacios.
   for (final espacio in espaciosDemo) {
-    // Recorremos las cámaras de combate del espacio.
+    // Recorremos los lugares del espacio.
     for (final lugar in espacio.lugares) {
       // Generamos hoy y los seis días siguientes.
       for (var diaIndex = 0; diaIndex < 7; diaIndex++) {
@@ -385,12 +899,13 @@ List<DisponibilidadDiaDto> crearDisponibilidadDemo(DateTime referencia) {
               return false;
             }
 
-            final inicioReserva = DateTime.parse(reserva.inicioIso);
+            // Una misma reserva puede ocupar varios intervalos.
+            return reserva.horarios.any((horario) {
+              final inicioReserva = DateTime.parse(horario.inicioIso);
+              final finReserva = DateTime.parse(horario.finIso);
 
-            final finReserva = DateTime.parse(reserva.finIso);
-
-            // Comprobamos si los intervalos se solapan.
-            return inicio.isBefore(finReserva) && fin.isAfter(inicioReserva);
+              return inicio.isBefore(finReserva) && fin.isAfter(inicioReserva);
+            });
           });
 
           franjas.add(
@@ -402,7 +917,7 @@ List<DisponibilidadDiaDto> crearDisponibilidadDemo(DateTime referencia) {
           );
         }
 
-        // Cada registro pertenece a una cámara concreta.
+        // Cada registro pertenece a un lugar concreto.
         resultado.add(
           DisponibilidadDiaDto(
             lugarId: lugar.id,

@@ -1,20 +1,42 @@
+import '../../../data/repositories/reservas_repository.dart';
 import '../../../domain/models/reserva.dart';
 
-/// Expone los datos de la reserva que se acaba de confirmar.
-/// No necesita notificar cambios porque esta información es de solo lectura.
+/// Obtiene una reserva por su identificador para mostrar su confirmación.
 class ConfirmacionReservaViewModel {
-  ConfirmacionReservaViewModel({required this.reserva})
-    : duracionHoras = reserva.duracion.inMinutes ~/ 60;
+  ConfirmacionReservaViewModel({
+    required String reservaId,
+    required String usuarioId,
+    required ReservasRepository repository,
+  }) : reserva = _obtenerReservaPropia(
+         repository: repository,
+         reservaId: reservaId,
+         usuarioId: usuarioId,
+       );
 
-  final Reserva reserva;
-  final int duracionHoras;
+  /// Devuelve la reserva solo si existe y pertenece a la sesión actual.
+  /// Una reserva ajena y una inexistente producen el mismo estado vacío.
+  static Reserva? _obtenerReservaPropia({
+    required ReservasRepository repository,
+    required String reservaId,
+    required String usuarioId,
+  }) {
+    final reserva = repository.obtenerPorId(reservaId);
 
-  /// Importe del alquiler sin los servicios adicionales.
-  int get importeAlquilerCentimos => reserva.tarifaHoraCentimos * duracionHoras;
+    if (reserva == null || reserva.usuario.id != usuarioId) {
+      return null;
+    }
 
-  /// Devuelve el nombre del espacio asociado a la reserva.
-  String get nombreEspacio => reserva.espacio.nombre;
+    return reserva;
+  }
 
-  /// Devuelve el nombre del lugar reservado.
-  String get nombreLugar => reserva.lugar.nombre;
+  /// Será null si no existe o no pertenece al usuario de sesión.
+  final Reserva? reserva;
+
+  int get diasReservados => reserva?.diasReservados ?? 0;
+
+  int get horasTotales => reserva?.horasTotales ?? 0;
+
+  int get importeAlquilerCentimos => reserva?.importeAlquilerCentimos ?? 0;
+
+  int get precioTotalCentimos => reserva?.precioTotalCentimos ?? 0;
 }

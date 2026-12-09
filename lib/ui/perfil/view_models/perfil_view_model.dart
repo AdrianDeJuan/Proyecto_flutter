@@ -1,16 +1,33 @@
-import '../../../data/repositories/usuarios_repository.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../../domain/models/usuario.dart';
+import '../../core/view_models/sesion_view_model.dart';
 
-/// Proporciona a la pantalla de perfil los datos del usuario de demostración.
-///
-/// Es de solo lectura porque esta entrega no permite editar los datos del perfil.
-class PerfilViewModel {
-  PerfilViewModel({required UsuariosRepository repository})
-      : _usuario = repository.obtenerUsuarioDemo();
+/// Gestiona la información del perfil del usuario actual.
+class PerfilViewModel extends ChangeNotifier {
+  PerfilViewModel({required SesionViewModel sesionViewModel})
+    : _sesionViewModel = sesionViewModel {
+    _sesionViewModel.addListener(_notificarCambioSesion);
+  }
 
-  // Conservamos el usuario obtenido del repositorio.
-  final Usuario _usuario;
+  final SesionViewModel _sesionViewModel;
 
-  /// Devuelve los datos del usuario que muestra el perfil.
-  Usuario get usuario => _usuario;
+  /// Usuario actual, o null cuando no hay sesión.
+  Usuario? get usuario => _sesionViewModel.usuarioActual;
+
+  /// Cierra la sesión del usuario actual.
+  void cerrarSesion() {
+    _sesionViewModel.cerrarSesion();
+  }
+
+  /// Comunica los cambios de sesión a la pantalla.
+  void _notificarCambioSesion() {
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sesionViewModel.removeListener(_notificarCambioSesion);
+    super.dispose();
+  }
 }

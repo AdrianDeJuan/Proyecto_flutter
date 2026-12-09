@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/datos_contacto.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/fondo_con_imagen.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/espacios/ui/espacios_detalle_screen_widgets/carrusel_imagenes.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/espacios/ui/espacios_detalle_screen_widgets/lista_lugares.dart';
-import 'package:flutter_proyecto_reservar_espacios/ui/espacios/ui/espacios_detalle_screen_widgets/seccion_opiniones.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/textos/datos_contacto.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/estructura/fondo_con_imagen.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/estructura/pantalla_error.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/core/ui/estructura/snack_bar.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/espacios/ui/widgets/detalle/carrusel_imagenes.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/espacios/ui/widgets/detalle/lista_lugares.dart';
+import 'package:flutter_proyecto_reservar_espacios/ui/espacios/ui/widgets/detalle/seccion_opiniones.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_proyecto_reservar_espacios/routing/rutas.dart';
 
 import '../../../app_dependencies.dart';
-import '../../../ui/reservas/ui/mis_reservas_screen.dart';
-import '../../../ui/reservas/ui/nueva_reserva_screen.dart';
-import '../../../ui/reservas/view_models/nueva_reserva_view_model.dart';
 
 import '../../../domain/models/espacio.dart';
 import '../../../domain/models/lugar.dart';
 
-import '../../../ui/core/ui/fila_informacion.dart';
-import '../../../ui/core/ui/tarjeta_seccion.dart';
+import '../../core/ui/textos/fila_informacion.dart';
+import '../../core/ui/estructura/tarjeta_seccion.dart';
 import '../view_models/detalle_espacio_view_model.dart';
 
 /// Pantalla que presenta toda la información de un espacio.
@@ -35,8 +36,7 @@ class DetalleEspacioScreen extends StatefulWidget {
 class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
   late final DetalleEspacioViewModel _viewModel;
 
-  // Identificador del lugar cuya disponibilidad está desplegada.
-  // Identificadores de los lugares cuya disponibilidad está desplegada.
+  // Lugares cuya disponibilidad está desplegada.
   final Set<String> _lugaresExpandidosIds = {};
 
   @override
@@ -44,6 +44,12 @@ class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
     super.initState();
 
     _viewModel = widget.viewModel;
+
+    // Si se llega desde Mis reservas, abrimos automáticamente ese lugar.
+    final lugarInicialId = _viewModel.lugarSeleccionadoId;
+    if (lugarInicialId != null) {
+      _lugaresExpandidosIds.add(lugarInicialId);
+    }
   }
 
   @override
@@ -60,9 +66,11 @@ class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
         final Espacio? espacio = _viewModel.espacio;
 
         if (espacio == null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Espacio no encontrado')),
-            body: const Center(child: Text('No existe el espacio solicitado.')),
+          return PantallaError(
+            titulo: 'Espacio no encontrado',
+            mensaje: 'No existe el espacio solicitado.',
+            textoBoton: 'Volver al catálogo',
+            onPressed: () => context.go(Rutas.espacios),
           );
         }
 
@@ -78,26 +86,7 @@ class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
             : [espacio.imagenAsset];
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(espacio.nombre),
-            actions: [
-              IconButton(
-                tooltip: 'Mis reservas',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MisReservasScreen(
-                        viewModel: widget.dependencias.misReservasViewModel,
-                        dependencias: widget.dependencias,
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.calendar_month_outlined),
-              ),
-            ],
-          ),
+          appBar: AppBar(title: Text(espacio.nombre)),
 
           body: FondoConImagen(
             imagenFondo: "assets/images/Mapa_Kalos3.png",
@@ -110,20 +99,46 @@ class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
                 const SizedBox(height: 22),
 
                 // Información general del espacio.
-                Text(
-                  espacio.nombre,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC263B70),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        espacio.nombre,
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
 
-                const SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.location_on_outlined, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(espacio.ubicacion)),
-                  ],
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 20,
+                            color: Color(0xFFF4B832),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              espacio.ubicacion,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -209,6 +224,15 @@ class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
                     puntuacionMedia: _viewModel.puntuacionMedia,
                     numeroOpiniones: _viewModel.numeroOpiniones,
                     onPublicar: (texto, puntuacion) {
+                      if (!_viewModel.puedePublicarComentario) {
+                        mostrarSnackBar(
+                          context,
+                          'Necesitas iniciar sesión para publicar una opinión.',
+                        );
+                        return;
+                      }
+
+                      // Continuamos con la publicación.
                       _viewModel.agregarComentario(
                         texto: texto,
                         puntuacion: puntuacion,
@@ -224,7 +248,6 @@ class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
     );
   }
 
-  /// Despliega un lugar y actualiza la disponibilidad consultada.
   /// Despliega u oculta la disponibilidad de un lugar.
   void _alternarDisponibilidad(Lugar lugar) {
     setState(() {
@@ -236,24 +259,12 @@ class _DetalleEspacioScreenState extends State<DetalleEspacioScreen> {
     });
   }
 
-  /// Abre el formulario de reserva del lugar seleccionado.
+  /// Abre el formulario del lugar seleccionado.
+  /// Si no hay sesión, GoRouter redirige al acceso y conserva esta ruta.
   void _abrirReserva(Lugar lugar) {
-    final viewModel = NuevaReservaViewModel(
-      lugarId: lugar.id,
-      espaciosRepository: widget.dependencias.espaciosRepository,
-      usuariosRepository: widget.dependencias.usuariosRepository,
-      reservasRepository: widget.dependencias.reservasRepository,
-      disponibilidadRepository: widget.dependencias.disponibilidadRepository,
-    );
+    final espacio = _viewModel.espacio;
+    if (espacio == null) return;
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => NuevaReservaScreen(
-          viewModel: viewModel,
-          dependencias: widget.dependencias,
-        ),
-      ),
-    );
+    context.push(Rutas.formularioReserva(espacio.id, lugarId: lugar.id));
   }
 }

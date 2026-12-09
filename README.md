@@ -20,7 +20,7 @@ Se conserva la organización principal del proyecto original:
 
 Se han añadido carpetas `view_models/` dentro de las funcionalidades que necesitan ViewModels, siguiendo la organización indicada en los criterios de corrección. No se crea una carpeta superior `app/`; la composición de dependencias y el tema están en archivos de nivel `lib/`.
 
-Se conserva el nombre original `espacio_detalle_screen.dart` y el componente compartido `espacio_tarjeta.dart`. Se utiliza `Navigator` para la navegación; GoRouter queda aplazado.
+Se conserva el nombre original `espacio_detalle_screen.dart` y el componente compartido `espacio_tarjeta.dart`. La navegación está centralizada con `GoRouter` en `lib/ui/core/app_router.dart`. La sesión compartida se mantiene en memoria y el router protege las secciones personales, el formulario y la confirmación de reservas. Las comprobaciones manuales están descritas en `PRUEBAS_MANUALES_RUTAS.md`.
 
 ## Ejecutar
 
