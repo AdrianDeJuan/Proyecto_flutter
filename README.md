@@ -1,42 +1,27 @@
-# Reserva de espacios — Entrega 1
+# Reserva de espacios
 
-Primera implementación de la entrega integradora, construida a partir de los modelos y datos del proyecto original.
+Aplicación Flutter de catálogo y reserva de espacios. Permite consultar espacios y lugares, registrarse o iniciar sesión, preparar una reserva, revisar su precio y confirmar la operación.
 
-## Estructura
+## Requisitos
 
-Se conserva la organización principal del proyecto original:
+- Flutter SDK instalado.
+- La restricción de Dart declarada en `pubspec.yaml` es `^3.13.4`.
+- Version Flutter 3.47.5
 
-- `lib/main.dart`: arranque y composición de la aplicación.
-- `lib/data/models/`: DTO.
-- `lib/data/services/`: servicio y datos de demostración.
-- `lib/data/repositories/`: repositorios.
-- `lib/domain/models/`: modelos de dominio.
-- `lib/ui/acceso/`: login y registro.
-- `lib/ui/core/ui/`: componentes visuales compartidos.
-- `lib/ui/espacios/`: catálogo y detalle.
-- `lib/ui/perfil/`: perfil.
-- `lib/ui/reservas/`: nueva reserva, confirmación y mis reservas.
-- `lib/utils/`: funciones auxiliares reutilizables.
+## Puesta en marcha
 
-Se han añadido carpetas `view_models/` dentro de las funcionalidades que necesitan ViewModels, siguiendo la organización indicada en los criterios de corrección. No se crea una carpeta superior `app/`; la composición de dependencias y el tema están en archivos de nivel `lib/`.
-
-Se conserva el nombre original `espacio_detalle_screen.dart` y el componente compartido `espacio_tarjeta.dart`. Se utiliza `Navigator` para la navegación; GoRouter queda aplazado.
-
-## Ejecutar
-
-Desde la raíz del proyecto:
+Desde la carpeta del proyecto:
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-El proyecto requiere Flutter compatible con Dart `^3.13.4`.
+La ubicación inicial predeterminada es `/acceso`.
 
-## Notas
+## Usuario de demostración
 
-- Los datos son de demostración y se mantienen en memoria.
-- No se ha implementado persistencia ni conexión a una base de datos real.
-- Las imágenes de `assets/images/` son recursos locales de demostración.
-- La carpeta `test/` no forma parte de esta reconstrucción.
-- Esta entrega debe validarse localmente con `flutter analyze` y ejecutando la aplicación; el entorno donde se preparó no dispone del SDK de Flutter.
+- **Nombre:** Serena
+- **Correo:** `serena@kalos.example`
+
+También se pueden crear usuarios desde Registro. Las cuentas nuevas están disponibles para iniciar sesión durante la ejecución actual.

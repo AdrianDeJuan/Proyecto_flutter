@@ -1,15 +1,16 @@
+import 'package:flutter_proyecto_reservar_espacios/data/models/horario_reserva_dto.dart';
 import 'package:flutter_proyecto_reservar_espacios/data/models/servicio_contratado_dto.dart';
 
 enum EstadoReserva { confirmada, pendiente, cancelada }
 
+/// Datos de una reserva; puede contener varios intervalos en fechas distintas.
 class ReservaDto {
   const ReservaDto({
     required this.id,
     required this.lugarId,
     required this.usuarioId,
     required this.actividad,
-    required this.inicioIso,
-    required this.finIso,
+    required this.horarios,
     required this.asistentes,
     required this.codigoEstado,
     required this.serviciosContratados,
@@ -24,8 +25,7 @@ class ReservaDto {
   final String usuarioId;
 
   final String actividad;
-  final String inicioIso;
-  final String finIso;
+  final List<HorarioReservaDto> horarios;
   final int asistentes;
   final String codigoEstado;
   final List<ServicioContratadoDto> serviciosContratados;
